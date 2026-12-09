@@ -39,15 +39,15 @@ jobs:
             cd /home/ubuntu/ponnusamy
 
             # Rebuild and restart backend only
-            docker compose -f docker-compose.http.yml --env-file .env.production up -d --build backend
+            docker compose -f docker-compose.yml --env-file .env.production up -d --build backend
 
             # Restart nginx so upstream DNS picks up the new container
-            docker compose -f docker-compose.http.yml --env-file .env.production restart nginx
+            docker compose -f docker-compose.yml --env-file .env.production restart nginx
 
             # Wait for backend health
             echo "Waiting for backend..."
             for i in $(seq 1 30); do
-              if curl -fsS http://localhost/api/health > /dev/null 2>&1; then
+              if curl -fsSk https://localhost/api/health > /dev/null 2>&1; then
                 echo "Backend is healthy!"
                 break
               fi
@@ -55,4 +55,4 @@ jobs:
             done
 
             docker image prune -f
-            docker compose -f docker-compose.http.yml --env-file .env.production ps
+            docker compose -f docker-compose.yml --env-file .env.production ps
