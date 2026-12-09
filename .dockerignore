@@ -1,0 +1,16 @@
+__pycache__
+*.pyc
+*.pyo
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+.venv
+venv
+env
+.env
+.git
+.gitignore
+smoke_test.py
+*.egg-info
+.pytest_cache

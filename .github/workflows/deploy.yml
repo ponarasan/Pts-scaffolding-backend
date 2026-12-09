@@ -1,0 +1,58 @@
+name: Deploy Backend to EC2
+
+on:
+  push:
+    branches: [master, main]
+  workflow_dispatch: # Manual trigger from GitHub UI
+
+jobs:
+  deploy:
+    name: Deploy backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Sync backend files to EC2
+        uses: burnett01/rsync-deployments@7.0.1
+        with:
+          switches: -avzr --delete --exclude=.git --exclude=__pycache__ --exclude=*.db --exclude=.venv --exclude=.env --exclude=.dockerignore
+          path: ./
+          remote_path: /home/ubuntu/ponnusamy/backend/
+          remote_host: ${{ secrets.EC2_HOST }}
+          remote_user: ${{ secrets.EC2_USER }}
+          remote_key: ${{ secrets.EC2_SSH_KEY }}
+
+      - name: Rebuild backend container
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          port: 22
+          script_stop: true
+          command_timeout: 15m
+          script: |
+            set -e
+            cd /home/ubuntu/ponnusamy
+
+            # Rebuild and restart backend only
+            docker compose -f docker-compose.http.yml --env-file .env.production up -d --build backend
+
+            # Restart nginx so upstream DNS picks up the new container
+            docker compose -f docker-compose.http.yml --env-file .env.production restart nginx
+
+            # Wait for backend health
+            echo "Waiting for backend..."
+            for i in $(seq 1 30); do
+              if curl -fsS http://localhost/api/health > /dev/null 2>&1; then
+                echo "Backend is healthy!"
+                break
+              fi
+              sleep 2
+            done
+
+            docker image prune -f
+            docker compose -f docker-compose.http.yml --env-file .env.production ps

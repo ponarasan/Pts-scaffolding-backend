@@ -51,6 +51,7 @@ app = FastAPI(
         "payment management for Ponnusamy & Co."
     ),
     version="1.0.0",
+    root_path=settings.ROOT_PATH,
     lifespan=lifespan,
 )
 

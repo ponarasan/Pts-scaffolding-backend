@@ -17,6 +17,8 @@ def _bool(value: str | None, default: bool = False) -> bool:
 class Settings:
     APP_NAME = os.getenv("APP_NAME", "Ponnusamy & Co. Rental Management")
     API_TITLE = "Ponnusamy & Co. Scaffolding Rental API"
+    # Set to "/api" when served behind a reverse proxy that strips the prefix
+    ROOT_PATH = os.getenv("ROOT_PATH", "")
 
     DATABASE_URL = os.getenv(
         "DATABASE_URL", f"sqlite:///{(BASE_DIR / 'ponnusamy.db').as_posix()}"
