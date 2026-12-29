@@ -1,27 +1,31 @@
-from sqlalchemy import create_engine, event, inspect, text
+from sqlalchemy import create_engine, inspect, text
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from sqlalchemy.pool import NullPool
 
 from .config import settings
 
+database_url = make_url(settings.DATABASE_URL)
 connect_args = {}
 engine_kwargs = {"pool_pre_ping": True}
 
-if settings.DATABASE_URL.startswith("sqlite"):
-    connect_args = {"check_same_thread": False}
+if settings.IS_VERCEL:
+    # Serverless instances are frozen between requests; don't keep pooled
+    # connections alive and exhaust the hosted database's connection limit.
+    engine_kwargs["poolclass"] = NullPool
+
+if (
+    "sslmode" not in database_url.query
+    and database_url.host not in {"localhost", "127.0.0.1", "::1"}
+):
+    # Managed PostgreSQL providers (Neon, Supabase, RDS, etc.) require SSL.
+    connect_args["sslmode"] = "require"
 
 engine = create_engine(
     settings.DATABASE_URL,
     connect_args=connect_args,
     **engine_kwargs,
 )
-
-if settings.DATABASE_URL.startswith("sqlite"):
-
-    @event.listens_for(engine, "connect")
-    def _set_sqlite_pragma(dbapi_connection, connection_record):
-        cursor = dbapi_connection.cursor()
-        cursor.execute("PRAGMA foreign_keys=ON")
-        cursor.close()
 
 
 SessionLocal = sessionmaker(
@@ -48,8 +52,8 @@ def ensure_schema() -> None:
     """Apply small additive schema changes for databases created by older versions.
 
     This project intentionally does not use a migration framework. New installs
-    get the full schema from ``create_all``; existing SQLite/PostgreSQL/MySQL
-    databases receive the square-feet billing columns here without losing data.
+    get the full schema from ``create_all``; existing PostgreSQL databases
+    receive the square-feet billing columns here without losing data.
     """
     inspector = inspect(engine)
     if "rental_orders" not in inspector.get_table_names():

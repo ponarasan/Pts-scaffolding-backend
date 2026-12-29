@@ -3,9 +3,12 @@ import secrets
 from pathlib import Path
 
 from dotenv import load_dotenv
+from sqlalchemy.engine import make_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
+
+IS_VERCEL = bool(os.getenv("VERCEL") or os.getenv("VERCEL_ENV"))
 
 
 def _bool(value: str | None, default: bool = False) -> bool:
@@ -14,15 +17,39 @@ def _bool(value: str | None, default: bool = False) -> bool:
     return value.strip().lower() in {"1", "true", "yes", "on"}
 
 
+def _postgres_url(raw_url: str) -> str:
+    url = make_url(raw_url.strip())
+
+    if url.get_backend_name() != "postgresql":
+        raise RuntimeError(
+            "DATABASE_URL must be a PostgreSQL connection URL "
+            "(postgresql://user:password@host:5432/database)."
+        )
+
+    # Normalize postgres://, postgresql:// and postgresql+psycopg2:// to the
+    # psycopg 3 driver installed in requirements.txt.
+    url = url.set(drivername="postgresql+psycopg")
+    return url.render_as_string(hide_password=False)
+
+
+_raw_database_url = (os.getenv("DATABASE_URL") or "").strip()
+if not _raw_database_url:
+    raise RuntimeError(
+        "DATABASE_URL is not set. Configure a PostgreSQL connection URL, e.g. "
+        "postgresql://user:password@host:5432/database"
+    )
+
+
 class Settings:
     APP_NAME = os.getenv("APP_NAME", "Ponnusamy & Co. Rental Management")
     API_TITLE = "Ponnusamy & Co. Scaffolding Rental API"
     # Set to "/api" when served behind a reverse proxy that strips the prefix
     ROOT_PATH = os.getenv("ROOT_PATH", "")
 
-    DATABASE_URL = os.getenv(
-        "DATABASE_URL", f"sqlite:///{(BASE_DIR / 'ponnusamy.db').as_posix()}"
-    )
+    IS_VERCEL = IS_VERCEL
+
+    DATABASE_URL = _postgres_url(_raw_database_url)
+    DATABASE_BACKEND = make_url(DATABASE_URL).get_backend_name()
 
     _secret_from_env = bool(os.getenv("SECRET_KEY"))
     SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_urlsafe(48)

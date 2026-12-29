@@ -40,7 +40,7 @@ async def lifespan(app: FastAPI):
             "SECRET_KEY is not set. A temporary key is being used and login tokens "
             "will not survive a server restart. Set SECRET_KEY in backend/.env."
         )
-    logger.info("Database ready. API listening.")
+    logger.info("Database ready (%s). API listening.", settings.DATABASE_BACKEND)
     yield
 
 
