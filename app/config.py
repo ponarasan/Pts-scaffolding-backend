@@ -32,12 +32,20 @@ def _postgres_url(raw_url: str) -> str:
     return url.render_as_string(hide_password=False)
 
 
-_raw_database_url = (os.getenv("DATABASE_URL") or "").strip()
-if not _raw_database_url:
+def _configured_database_url() -> str:
+    # Support DATABASE_URL plus the variables injected by Vercel Postgres/Neon.
+    for name in ("DATABASE_URL", "POSTGRES_URL", "POSTGRES_URL_NON_POOLING"):
+        value = (os.getenv(name) or "").strip()
+        if value:
+            return value
     raise RuntimeError(
-        "DATABASE_URL is not set. Configure a PostgreSQL connection URL, e.g. "
-        "postgresql://user:password@host:5432/database"
+        "No PostgreSQL connection URL is configured. Set DATABASE_URL (or connect "
+        "Vercel Postgres/Neon) with a value like "
+        "postgresql://user:password@host:5432/database?sslmode=require"
     )
+
+
+_raw_database_url = _configured_database_url()
 
 
 class Settings:

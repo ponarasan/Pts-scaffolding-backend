@@ -6,7 +6,7 @@ from sqlalchemy.pool import NullPool
 from .config import settings
 
 database_url = make_url(settings.DATABASE_URL)
-connect_args = {}
+connect_args = {"prepare_threshold": None}  # safe with PgBouncer-style poolers
 engine_kwargs = {"pool_pre_ping": True}
 
 if settings.IS_VERCEL:
