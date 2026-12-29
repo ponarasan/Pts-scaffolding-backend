@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1024" height="1024" viewBox="0 0 640 640" role="img"
+     aria-labelledby="logoTitle logoDesc">
+  <title id="logoTitle">Ponnusamy &amp; Co (PTS) logo</title>
+  <desc id="logoDesc">PTS above golden wings with a red ribbon reading PONNUSAMY &amp; CO.</desc>
+
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8f5b06"/>
+      <stop offset="0.22" stop-color="#c99213"/>
+      <stop offset="0.48" stop-color="#f6d55c"/>
+      <stop offset="0.68" stop-color="#e4b12a"/>
+      <stop offset="0.86" stop-color="#bd830c"/>
+      <stop offset="1" stop-color="#8f5b06"/>
+    </linearGradient>
+
+    <linearGradient id="goldHorn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a56f08"/>
+      <stop offset="0.3" stop-color="#e5b52e"/>
+      <stop offset="0.58" stop-color="#f8dd74"/>
+      <stop offset="0.82" stop-color="#cf9913"/>
+      <stop offset="1" stop-color="#9c6808"/>
+    </linearGradient>
+
+    <linearGradient id="charcoal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a4a4a"/>
+      <stop offset="0.55" stop-color="#353535"/>
+      <stop offset="1" stop-color="#222222"/>
+    </linearGradient>
+
+    <linearGradient id="ribbonFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b32620"/>
+      <stop offset="0.55" stop-color="#c83a2f"/>
+      <stop offset="1" stop-color="#a51f1b"/>
+    </linearGradient>
+
+    <linearGradient id="ribbonTail" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8d1613"/>
+      <stop offset="0.55" stop-color="#b72a23"/>
+      <stop offset="1" stop-color="#9a1a17"/>
+    </linearGradient>
+
+    <filter id="softShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000000" flood-opacity="0.18"/>
+    </filter>
+
+    <path id="wingLeft" d="
+      M 120 140
+      C 112 166 120 199 143 222
+      C 164 243 198 248 236 245
+      C 249 244 260 246 270 253
+      C 248 233 220 225 193 223
+      C 160 220 137 192 131 162
+      C 128 152 125 145 120 140 Z
+      M 138 198
+      C 136 214 144 234 162 250
+      C 183 269 212 274 241 275
+      C 253 276 263 279 271 286
+      C 253 266 229 258 204 256
+      C 177 254 154 234 145 211
+      C 142 204 140 200 138 198 Z
+      M 222 198
+      C 203 234 205 292 225 343
+      C 243 388 276 425 301 442
+      C 293 408 278 362 263 316
+      C 250 272 244 228 222 198 Z
+      M 296 224
+      C 278 252 267 292 272 334
+      C 278 377 293 412 315 435
+      C 306 405 299 371 294 336
+      C 289 298 292 255 296 224 Z
+    "/>
+
+    <path id="textArc"
+          d="M 177 376 C 187 439 243 491 320 491 C 397 491 453 439 463 376"/>
+  </defs>
+
+  <!-- Ribbon tails (behind the front band) -->
+  <g filter="url(#softShadow)">
+    <path fill="url(#ribbonTail)"
+          d="M 143 279 L 16 358 L 58 385 L 56 436
+             C 84 416 114 383 150 348 Z"/>
+    <path fill="url(#ribbonTail)"
+          d="M 497 279 L 624 358 L 582 385 L 584 436
+             C 556 416 526 383 490 348 Z"/>
+  </g>
+
+  <!-- Golden wings -->
+  <g filter="url(#softShadow)">
+    <use xlink:href="#wingLeft" href="#wingLeft" fill="url(#goldHorn)"/>
+    <use xlink:href="#wingLeft" href="#wingLeft" fill="url(#goldHorn)"
+         transform="translate(640 0) scale(-1 1)"/>
+  </g>
+
+  <!-- Ribbon front band -->
+  <g filter="url(#softShadow)">
+    <path fill="url(#ribbonFront)"
+          d="M 142 279
+             C 146 404 213 516 320 516
+             C 427 516 494 404 498 279
+             L 464 293
+             C 457 390 397 452 320 452
+             C 243 452 183 390 176 293 Z"/>
+    <!-- Thin inner trim -->
+    <path fill="none" stroke="#e7766c" stroke-opacity="0.55" stroke-width="1.6"
+          d="M 151 289
+             C 160 398 222 500 320 500
+             C 418 500 480 398 489 289"/>
+    <!-- Fold accents where the tails meet the band -->
+    <path fill="#7d1310" fill-opacity="0.38" d="M 143 279 L 176 293 L 156 313 Z"/>
+    <path fill="#7d1310" fill-opacity="0.38" d="M 497 279 L 464 293 L 484 313 Z"/>
+  </g>
+
+  <!-- Ribbon lettering -->
+  <text font-family="'Arial Narrow', Arial, Helvetica, sans-serif"
+        font-size="45" font-weight="700" fill="#ffffff" letter-spacing="3">
+    <textPath xlink:href="#textArc" href="#textArc" startOffset="50%"
+              text-anchor="middle" textLength="350" lengthAdjust="spacingAndGlyphs">PONNUSAMY &amp; CO</textPath>
+  </text>
+
+  <!-- PTS monogram -->
+  <text x="320" y="186" text-anchor="middle"
+        transform="translate(320 0) scale(1.2 1) translate(-320 0)"
+        font-family="Georgia, 'Times New Roman', serif" font-size="108"
+        font-weight="700" letter-spacing="0" fill="url(#charcoal)">PTS</text>
+</svg>
