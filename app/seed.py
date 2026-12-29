@@ -1,6 +1,6 @@
 import logging
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 
 from .config import settings
 from .database import SessionLocal
@@ -8,6 +8,8 @@ from .models.user import User
 from .utils.security import hash_password
 
 logger = logging.getLogger(__name__)
+
+_ADMIN_SEED_LOCK_KEY = 4_271_990_002
 
 
 def seed_admin_from_env() -> None:
@@ -23,8 +25,14 @@ def seed_admin_from_env() -> None:
         return
 
     with SessionLocal() as db:
+        # Serialize initial admin creation across concurrent cold starts.
+        db.execute(
+            text("SELECT pg_advisory_xact_lock(:lock_key)"),
+            {"lock_key": _ADMIN_SEED_LOCK_KEY},
+        )
         count = db.scalar(select(func.count(User.id))) or 0
         if count > 0:
+            db.commit()
             return
         user = User(
             full_name=settings.ADMIN_NAME.strip() or "Administrator",

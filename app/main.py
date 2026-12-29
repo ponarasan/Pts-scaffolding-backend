@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from . import models  # noqa: F401 - registers all models with SQLAlchemy
 from .config import settings
-from .database import Base, engine, ensure_schema
+from .database import initialize_database
 from .routers import (
     auth,
     customers,
@@ -32,8 +32,7 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    Base.metadata.create_all(bind=engine)
-    ensure_schema()
+    initialize_database()
     seed_admin_from_env()
     if settings.SECRET_KEY_IS_GENERATED:
         logger.warning(

@@ -48,14 +48,19 @@ def get_db():
         db.close()
 
 
-def ensure_schema() -> None:
+# Fixed key for PostgreSQL transaction-scoped advisory lock used during
+# startup schema initialization.
+_SCHEMA_LOCK_KEY = 4_271_990_001
+
+
+def _apply_schema_updates(connection) -> None:
     """Apply small additive schema changes for databases created by older versions.
 
     This project intentionally does not use a migration framework. New installs
     get the full schema from ``create_all``; existing PostgreSQL databases
     receive the square-feet billing columns here without losing data.
     """
-    inspector = inspect(engine)
+    inspector = inspect(connection)
     if "rental_orders" not in inspector.get_table_names():
         return
 
@@ -72,8 +77,22 @@ def ensure_schema() -> None:
             "ADD COLUMN rate_per_sqft NUMERIC(12, 2) NOT NULL DEFAULT 7"
         )
 
-    if not statements:
-        return
+    for statement in statements:
+        connection.execute(text(statement))
+
+
+def initialize_database() -> None:
+    """Create tables and apply schema updates safely across concurrent starts.
+
+    Serverless deployments can start several instances at once. A PostgreSQL
+    transaction-scoped advisory lock serializes schema creation so two cold
+    starts cannot race on ``CREATE TABLE`` (which otherwise fails with a
+    duplicate pg_type key error).
+    """
     with engine.begin() as connection:
-        for statement in statements:
-            connection.execute(text(statement))
+        connection.execute(
+            text("SELECT pg_advisory_xact_lock(:lock_key)"),
+            {"lock_key": _SCHEMA_LOCK_KEY},
+        )
+        Base.metadata.create_all(bind=connection)
+        _apply_schema_updates(connection)

@@ -12,6 +12,9 @@ env/
 # Environment files
 .env
 **/.env
+.env.local
+.env.*.local
+.env.vercel
 
 # Local SQLite databases
 *.db
@@ -26,3 +29,6 @@ env/
 # OS
 .DS_Store
 Thumbs.db
+
+# Vercel local link state
+.vercel
